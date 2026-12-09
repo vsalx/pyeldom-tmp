@@ -6,6 +6,7 @@ from .models import ConvectorHeaterDetails, ConvectorHeaterStateChangeResponse, 
 from .crc import crc32
 from .token_provider import TokenProvider
 from .energy import ConvectorEnergyClient
+from .antifreeze import ConvectorAntifreezeClient
 
 
 class ConvectorHeaterClient:
@@ -31,6 +32,7 @@ class ConvectorHeaterClient:
         self.session = session
         self.token_provider = token_provider
         self.energy = ConvectorEnergyClient(session, token_provider)
+        self.antifreeze = ConvectorAntifreezeClient(session, token_provider)
 
     async def get_convector_heater_status(self, device: Device):
         """
@@ -171,4 +173,5 @@ class ConvectorHeaterClient:
         }
 
         return ConvectorHeaterStateChangeResponse(**filtered_heater_json)
+
 
