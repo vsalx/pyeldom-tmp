@@ -7,6 +7,7 @@ from .crc import crc32
 from .token_provider import TokenProvider
 from .energy import ConvectorEnergyClient
 from .antifreeze import ConvectorAntifreezeClient
+from .convector_settings import ConvectorSettingsClient
 
 
 class ConvectorHeaterClient:
@@ -33,6 +34,7 @@ class ConvectorHeaterClient:
         self.token_provider = token_provider
         self.energy = ConvectorEnergyClient(session, token_provider)
         self.antifreeze = ConvectorAntifreezeClient(session, token_provider)
+        self.settings = ConvectorSettingsClient(session, token_provider)
 
     async def get_convector_heater_status(self, device: Device):
         """
@@ -131,47 +133,4 @@ class ConvectorHeaterClient:
         :return: The response from the server.
         """
 
-        # Example curl request:
-        # curl -H "ionic-idd: <DEVICE_UUID>" -H "authorization: Bearer <TOKEN>" -H "user-agent: Mozilla/5.0 (Linux; Android 14; sdk_gphone64_arm64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36" -H "content-type: application/json" --data-binary "{\"ID\":\"R7alOFhj9kDslr2X\",\"Req\":\"SetParams\",\"TSet\":\"22\",\"AutoTimeSet\":\"1\",\"Rate1\":\"06:00\",\"Rate2\":\"22:00\",\"SystemSettings\":\"1, 2, 2, 0\",\"Lock\":\"0\",\"CID\":\"1\",\"CRC\":\"1A61D4E8\"}" --compressed "https://iot.myeldom.com/api/direct-req"
-
-        # Notes: The 'ionic-idd' header is the device UUID, while the ID in the body is the device pair token
-
-        url = f"{BASE_URL}/api/direct-req"
-        headers = {
-            "ionic-idd": device.uuid,
-            "Authorization": f"Bearer {await self.token_provider.provide()}",
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:144.0) Gecko/20100101 Firefox/144.0",
-            "Content-Type": "application/json",
-        }
-
-        payload = {
-            "ID": device.pairTok,
-            "Req": "SetParams",
-            "TSet": str(temperature),
-
-            # TODO: Find and replace those parameters with their actual current values instead of hardcoding.
-            "AutoTimeSet": "1",
-            "Rate1": "06:00",
-            "Rate2": "22:00",
-            "SystemSettings": "1, 2, 2, 0",
-            "Lock": "0",
-
-            "CID": "1",
-        }
-        payload["CRC"] = crc32(payload)
-
-        response = await self.session.post(url, json=payload, headers=headers)
-        response.raise_for_status()
-        response_json = json.loads(await response.text())
-
-        supported_heater_fields = {
-            field.name
-            for field in ConvectorHeaterStateChangeResponse.__dataclass_fields__.values()
-        }
-        filtered_heater_json = {
-            k: v for k, v in response_json.items() if k in supported_heater_fields
-        }
-
-        return ConvectorHeaterStateChangeResponse(**filtered_heater_json)
-
-
+        return await self.settings.set_temperature(device, temperature)
