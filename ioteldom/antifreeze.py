@@ -4,6 +4,7 @@ import aiohttp
 
 from .constants import BASE_URL
 from .crc import crc32
+from .crypto import parse_reply
 
 
 class ConvectorAntifreezeClient:
@@ -32,7 +33,7 @@ class ConvectorAntifreezeClient:
             timeout=aiohttp.ClientTimeout(total=30),
         ) as response:
             response.raise_for_status()
-            result = await response.json(content_type=None)
+            result = parse_reply(await response.json(content_type=None))
         if not isinstance(result, dict) or "Msg" in result:
             raise ValueError("Unexpected antifreeze response")
         if result.get("Reason", "SUCCESS") != "SUCCESS":

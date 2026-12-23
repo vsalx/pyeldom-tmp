@@ -66,3 +66,20 @@ class SettingsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await client.get(self.device, "delayed_start"), time(6, 30))
         self.reply.json.return_value = {"Operation": "16"}
         self.assertIsNone(await client.get(self.device, "delayed_start"))
+
+
+    async def test_encrypted_getparams_and_setparams_preserve_lock(self):
+        from test_ioteldom_replies import envelope
+        client = ConvectorSettingsClient(self.session, self.client.token_provider)
+        params = dict(AutoTimeSet="0", Rate1="07:00", Rate2="23:00", SystemSettings="2, 1, 0, 0", Lock="1")
+        self.reply.json.side_effect = [envelope(params), envelope({"Reason": "SUCCESS"})]
+        await client.set_temperature(self.device, 19)
+        body = self.session.post.call_args.kwargs["json"]
+        self.assertEqual(body["Lock"], "1")
+        self.assertEqual(body["TSet"], "19")
+
+    async def test_encrypted_window_setting(self):
+        from test_ioteldom_replies import envelope
+        client = ConvectorSettingsClient(self.session, self.client.token_provider)
+        self.reply.json.return_value = envelope({"Mode": "2"})
+        self.assertEqual(await client.get(self.device, "window"), "smart")

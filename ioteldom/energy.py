@@ -9,6 +9,7 @@ import aiohttp
 
 from .constants import BASE_URL
 from .crc import crc32
+from .crypto import parse_reply
 
 
 # Preserve the legacy application's conversion, including its rounding factors.
@@ -75,7 +76,7 @@ class ConvectorEnergyClient:
             timeout=aiohttp.ClientTimeout(total=45),
         ) as response:
             response.raise_for_status()
-            result = await response.json(content_type=None)
+            result = parse_reply(await response.json(content_type=None))
         if not isinstance(result, dict) or "Msg" in result:
             raise ValueError("Unexpected legacy convector response")
         return result

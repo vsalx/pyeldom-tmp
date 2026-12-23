@@ -4,6 +4,7 @@ from datetime import time
 import aiohttp
 from .constants import BASE_URL
 from .crc import crc32
+from .crypto import parse_reply
 
 
 class ConvectorSettingsClient:
@@ -22,7 +23,7 @@ class ConvectorSettingsClient:
             timeout=aiohttp.ClientTimeout(total=30),
         ) as response:
             response.raise_for_status()
-            result = await response.json(content_type=None)
+            result = parse_reply(await response.json(content_type=None))
         if (not isinstance(result, dict) or "Msg" in result
                 or result.get("Reason", "SUCCESS") != "SUCCESS"
                 or str(result.get("Code", "0")) != "0"):

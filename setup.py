@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 
 # Allow Home Assistant to install this test fork directly from a pinned archive.
 # Preserve PACKAGE_VERSION for the upstream release workflow.
-version = os.environ.get("PACKAGE_VERSION", "2.1.1+convector.controls.4")
+version = os.environ.get("PACKAGE_VERSION", "2.2.0+convector.controls.5")
 
 # Setup the package.
 setup(
